@@ -1,242 +1,252 @@
---- pkg/html_rewriter.js	2022-01-18 17:37:39.000000000 +0000
-+++ pkg2/html_rewriter.js	2022-01-18 17:37:19.000000000 +0000
-@@ -1,7 +1,7 @@
- let imports = {};
- imports['__wbindgen_placeholder__'] = module.exports;
- let wasm;
--const { awaitPromise } = require(String.raw`./asyncify.js`);
-+const { awaitPromise, setWasmExports, wrap } = require(String.raw`./asyncify.js`);
- const { TextDecoder, TextEncoder } = require(String.raw`util`);
+--- pkg/html_rewriter.js
++++ pkg2/html_rewriter.js
+@@ -1,5 +1,5 @@
+ /* @ts-self-types="./html_rewriter.d.ts" */
+-const { awaitPromise, takeSettled } = require(String.raw`./asyncify.js`);
++const { awaitPromise, setWasmExports, takeSettled, wrap } = require(String.raw`./asyncify.js`);
  
- const heap = new Array(32).fill(undefined);
-@@ -233,6 +233,7 @@
-         var ptr0 = passStringToWasm0(content, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-         var len0 = WASM_VECTOR_LEN;
-         wasm.comment_before(this.ptr, ptr0, len0, isLikeNone(content_type) ? 0 : addHeapObject(content_type));
+ class Comment {
+     static __wrap(ptr) {
+@@ -27,6 +27,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
 +        return this;
      }
      /**
-     * @param {string} content
-@@ -242,6 +243,7 @@
-         var ptr0 = passStringToWasm0(content, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-         var len0 = WASM_VECTOR_LEN;
-         wasm.comment_after(this.ptr, ptr0, len0, isLikeNone(content_type) ? 0 : addHeapObject(content_type));
+      * @param {any} content
+@@ -37,12 +38,14 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
 +        return this;
      }
-     /**
-     * @param {string} content
-@@ -251,11 +253,13 @@
-         var ptr0 = passStringToWasm0(content, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-         var len0 = WASM_VECTOR_LEN;
-         wasm.comment_replace(this.ptr, ptr0, len0, isLikeNone(content_type) ? 0 : addHeapObject(content_type));
-+        return this;
-     }
-     /**
-     */
      remove() {
-         wasm.comment_remove(this.ptr);
+         const ret = wasm.comment_remove(this.__wbg_ptr);
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
 +        return this;
      }
      /**
-     * @returns {boolean}
-@@ -364,6 +368,7 @@
-         var ptr0 = passStringToWasm0(content, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-         var len0 = WASM_VECTOR_LEN;
-         wasm.documentend_append(this.ptr, ptr0, len0, isLikeNone(content_type) ? 0 : addHeapObject(content_type));
+      * @returns {boolean}
+@@ -63,6 +66,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @param {string} text
+@@ -179,6 +183,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
 +        return this;
      }
  }
- module.exports.DocumentEnd = DocumentEnd;
-@@ -397,6 +402,7 @@
-         var ptr0 = passStringToWasm0(content, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-         var len0 = WASM_VECTOR_LEN;
-         wasm.element_before(this.ptr, ptr0, len0, isLikeNone(content_type) ? 0 : addHeapObject(content_type));
+ if (Symbol.dispose) DocumentEnd.prototype[Symbol.dispose] = DocumentEnd.prototype.free;
+@@ -210,6 +215,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
 +        return this;
      }
      /**
-     * @param {string} content
-@@ -406,6 +412,7 @@
-         var ptr0 = passStringToWasm0(content, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-         var len0 = WASM_VECTOR_LEN;
-         wasm.element_after(this.ptr, ptr0, len0, isLikeNone(content_type) ? 0 : addHeapObject(content_type));
+      * @param {any} content
+@@ -220,6 +226,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
 +        return this;
      }
      /**
-     * @param {string} content
-@@ -415,11 +422,13 @@
-         var ptr0 = passStringToWasm0(content, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-         var len0 = WASM_VECTOR_LEN;
-         wasm.element_replace(this.ptr, ptr0, len0, isLikeNone(content_type) ? 0 : addHeapObject(content_type));
+      * @returns {any}
+@@ -229,7 +236,7 @@
+         if (ret[2]) {
+             throw takeFromExternrefTable0(ret[1]);
+         }
+-        return takeFromExternrefTable0(ret[0]);
++        return takeFromExternrefTable0(ret[0])[Symbol.iterator]();
+     }
+     /**
+      * @param {any} content
+@@ -240,6 +247,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
 +        return this;
      }
      /**
-     */
-     remove() {
-         wasm.element_remove(this.ptr);
-+        return this;
-     }
-     /**
-     * @returns {boolean}
-@@ -463,7 +472,7 @@
-     */
-     get attributes() {
-         var ret = wasm.element_attributes(this.ptr);
--        return takeObject(ret);
-+        return takeObject(ret)[Symbol.iterator]();
-     }
-     /**
-     * @param {string} name
-@@ -495,6 +504,7 @@
-         var ptr1 = passStringToWasm0(value, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-         var len1 = WASM_VECTOR_LEN;
-         wasm.element_setAttribute(this.ptr, ptr0, len0, ptr1, len1);
-+        return this;
-     }
-     /**
-     * @param {string} name
-@@ -503,6 +513,7 @@
-         var ptr0 = passStringToWasm0(name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-         var len0 = WASM_VECTOR_LEN;
-         wasm.element_removeAttribute(this.ptr, ptr0, len0);
-+        return this;
-     }
-     /**
-     * @param {string} content
-@@ -512,6 +523,7 @@
-         var ptr0 = passStringToWasm0(content, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-         var len0 = WASM_VECTOR_LEN;
-         wasm.element_prepend(this.ptr, ptr0, len0, isLikeNone(content_type) ? 0 : addHeapObject(content_type));
-+        return this;
-     }
-     /**
-     * @param {string} content
-@@ -521,6 +533,7 @@
-         var ptr0 = passStringToWasm0(content, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-         var len0 = WASM_VECTOR_LEN;
-         wasm.element_append(this.ptr, ptr0, len0, isLikeNone(content_type) ? 0 : addHeapObject(content_type));
-+        return this;
-     }
-     /**
-     * @param {string} content
-@@ -530,17 +543,19 @@
-         var ptr0 = passStringToWasm0(content, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-         var len0 = WASM_VECTOR_LEN;
-         wasm.element_setInnerContent(this.ptr, ptr0, len0, isLikeNone(content_type) ? 0 : addHeapObject(content_type));
-+        return this;
-     }
-     /**
-     */
-     removeAndKeepContent() {
-         wasm.element_removeAndKeepContent(this.ptr);
-+        return this;
-     }
-     /**
-     * @param {any} handler
-     */
+      * @param {string} name
+@@ -281,7 +289,7 @@
+      * @param {Function} handler
+      */
      onEndTag(handler) {
--        wasm.element_onEndTag(this.ptr, addHeapObject(handler));
-+        wasm.element_onEndTag(this.ptr, addHeapObject(handler.bind(this)));
+-        const ret = wasm.element_onEndTag(this.__wbg_ptr, handler);
++        const ret = wasm.element_onEndTag(this.__wbg_ptr, handler.bind(this));
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
+@@ -295,12 +303,14 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
      }
- }
- module.exports.Element = Element;
-@@ -597,6 +612,7 @@
-         var ptr0 = passStringToWasm0(content, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-         var len0 = WASM_VECTOR_LEN;
-         wasm.endtag_before(this.ptr, ptr0, len0, isLikeNone(content_type) ? 0 : addHeapObject(content_type));
+     removeAndKeepContent() {
+         const ret = wasm.element_removeAndKeepContent(this.__wbg_ptr);
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
 +        return this;
      }
      /**
-     * @param {string} content
-@@ -606,11 +622,13 @@
-         var ptr0 = passStringToWasm0(content, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-         var len0 = WASM_VECTOR_LEN;
-         wasm.endtag_after(this.ptr, ptr0, len0, isLikeNone(content_type) ? 0 : addHeapObject(content_type));
+      * @param {string} name
+@@ -312,12 +322,14 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
 +        return this;
      }
-     /**
-     */
      remove() {
-         wasm.endtag_remove(this.ptr);
-+        return this;
-     }
- }
- module.exports.EndTag = EndTag;
-@@ -656,25 +674,27 @@
-         var ptr0 = passStringToWasm0(selector, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-         var len0 = WASM_VECTOR_LEN;
-         wasm.htmlrewriter_on(this.ptr, ptr0, len0, addHeapObject(handlers));
+         const ret = wasm.element_remove(this.__wbg_ptr);
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
 +        return this;
      }
      /**
-     * @param {any} handlers
-     */
-     onDocument(handlers) {
-         wasm.htmlrewriter_onDocument(this.ptr, addHeapObject(handlers));
+      * @returns {boolean}
+@@ -338,6 +350,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
 +        return this;
      }
      /**
-     * @param {Uint8Array} chunk
-     */
+      * @param {string} name
+@@ -359,6 +372,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @param {any} content
+@@ -369,6 +383,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @param {string} name
+@@ -432,6 +447,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @param {any} content
+@@ -442,6 +458,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @returns {string}
+@@ -469,6 +486,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @param {string} name
+@@ -503,8 +521,8 @@
+         const ret = wasm.htmlrewriter_asyncify_stack_ptr(this.__wbg_ptr);
+         return ret >>> 0;
+     }
+-    end() {
+-        const ret = wasm.htmlrewriter_end(this.__wbg_ptr);
++    async end() {
++        const ret = await wrap(this, wasm.htmlrewriter_end, this.__wbg_ptr);
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
+@@ -527,6 +545,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @param {string} selector
+@@ -539,14 +558,15 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @param {Uint8Array | number[]} chunk
+      */
 -    write(chunk) {
 +    async write(chunk) {
-         var ptr0 = passArray8ToWasm0(chunk, wasm.__wbindgen_malloc);
-         var len0 = WASM_VECTOR_LEN;
--        wasm.htmlrewriter_write(this.ptr, ptr0, len0);
-+        await wrap(this, wasm.htmlrewriter_write, this.ptr, ptr0, len0);
-     }
-     /**
-     */
--    end() {
--        wasm.htmlrewriter_end(this.ptr);
-+    async end() {
-+        await wrap(this, wasm.htmlrewriter_end, this.ptr);
-     }
-     /**
-     * @returns {number}
-@@ -715,6 +735,7 @@
-         var ptr0 = passStringToWasm0(content, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-         var len0 = WASM_VECTOR_LEN;
-         wasm.textchunk_before(this.ptr, ptr0, len0, isLikeNone(content_type) ? 0 : addHeapObject(content_type));
+         const ptr0 = passArray8ToWasm0(chunk, wasm.__wbindgen_export);
+         const len0 = WASM_VECTOR_LEN;
+-        const ret = wasm.htmlrewriter_write(this.__wbg_ptr, ptr0, len0);
++        const ret = await wrap(this, wasm.htmlrewriter_write, this.__wbg_ptr, ptr0, len0);
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
+@@ -581,6 +601,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
 +        return this;
      }
      /**
-     * @param {string} content
-@@ -724,6 +745,7 @@
-         var ptr0 = passStringToWasm0(content, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-         var len0 = WASM_VECTOR_LEN;
-         wasm.textchunk_after(this.ptr, ptr0, len0, isLikeNone(content_type) ? 0 : addHeapObject(content_type));
+      * @param {any} content
+@@ -591,6 +612,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
 +        return this;
      }
      /**
-     * @param {string} content
-@@ -733,11 +755,13 @@
-         var ptr0 = passStringToWasm0(content, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-         var len0 = WASM_VECTOR_LEN;
-         wasm.textchunk_replace(this.ptr, ptr0, len0, isLikeNone(content_type) ? 0 : addHeapObject(content_type));
+      * @returns {boolean}
+@@ -607,6 +629,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
 +        return this;
      }
      /**
-     */
-     remove() {
-         wasm.textchunk_remove(this.ptr);
+      * @returns {boolean}
+@@ -627,6 +650,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
 +        return this;
      }
      /**
-     * @returns {boolean}
-@@ -893,7 +917,8 @@
- };
- 
- module.exports.__wbg_instanceof_Promise_c6535fc791fcc4d2 = function(arg0) {
--    var ret = getObject(arg0) instanceof Promise;
-+    var obj = getObject(arg0);
-+    var ret = (obj instanceof Promise) || (Object.prototype.toString.call(obj) === '[object Promise]');
-     return ret;
- };
- 
-@@ -939,5 +964,6 @@
- const wasmModule = new WebAssembly.Module(bytes);
- const wasmInstance = new WebAssembly.Instance(wasmModule, imports);
- wasm = wasmInstance.exports;
+      * @returns {string}
+@@ -771,7 +795,7 @@
+         __wbg_instanceof_Promise_59148c6049d0e3a0: function(arg0) {
+             let result;
+             try {
+-                result = arg0 instanceof Promise;
++                result = arg0 instanceof Promise || Object.prototype.toString.call(arg0) === '[object Promise]';
+             } catch (_) {
+                 result = false;
+             }
+@@ -1054,4 +1078,5 @@
+ const wasmModule = new WebAssembly.Module(wasmBytes);
+ let wasmInstance = new WebAssembly.Instance(wasmModule, __wbg_get_imports());
+ let wasm = wasmInstance.exports;
 +setWasmExports(wasm);
- module.exports.__wasm = wasm;
- 
+ wasm.__wbindgen_start();

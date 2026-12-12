@@ -1,5 +1,17 @@
 # 🚧 Changelog
 
+## Unreleased
+
+- Update `lol-html` to 3.0.3
+- Add support for `ReadableStream`s and `Response`s as content, which are
+  written to the output as they arrive
+- Throw a `TypeError` when content is not a string, `ReadableStream` or
+  `Response`
+- Fix memory corruption when multiple rewriters are suspended in async handlers
+  at the same time
+- Fix `free()` throwing, and the rewriter leaking, after an async handler
+  rejects
+
 ## 0.4.1
 
 - Throw `TypeError`s instead of `string`s on parser errors

@@ -2,18 +2,39 @@ export interface ContentTypeOptions {
   html?: boolean;
 }
 
+/**
+ * A `ReadableStream` of UTF-8 encoded text in `Uint8Array` chunks. Declared
+ * structurally, so that these types don't depend on a particular set of global
+ * types.
+ */
+export interface ContentStream {
+  getReader(): {
+    read(): Promise<{ done: boolean; value?: ArrayBufferView }>;
+    cancel(reason?: any): Promise<void>;
+  };
+}
+
+/**
+ * Content to insert: a string, or a `ReadableStream` or the body of a
+ * `Response`, which are written to the output as they arrive.
+ */
+export type Content =
+  | string
+  | ContentStream
+  | { readonly body: ContentStream | null };
+
 export class Element {
-  before(content: string, options?: ContentTypeOptions): this;
-  after(content: string, options?: ContentTypeOptions): this;
-  replace(content: string, options?: ContentTypeOptions): this;
+  before(content: Content, options?: ContentTypeOptions): this;
+  after(content: Content, options?: ContentTypeOptions): this;
+  replace(content: Content, options?: ContentTypeOptions): this;
   remove(): this;
   getAttribute(name: string): string | null;
   hasAttribute(name: string): boolean;
   setAttribute(name: string, value: string): this;
   removeAttribute(name: string): this;
-  prepend(content: string, options?: ContentTypeOptions): this;
-  append(content: string, options?: ContentTypeOptions): this;
-  setInnerContent(content: string, options?: ContentTypeOptions): this;
+  prepend(content: Content, options?: ContentTypeOptions): this;
+  append(content: Content, options?: ContentTypeOptions): this;
+  setInnerContent(content: Content, options?: ContentTypeOptions): this;
   removeAndKeepContent(): this;
   readonly attributes: IterableIterator<[string, string]>;
   readonly namespaceURI: string;
@@ -23,25 +44,25 @@ export class Element {
 }
 
 export class EndTag {
-  before(content: string, options?: ContentTypeOptions): this;
-  after(content: string, options?: ContentTypeOptions): this;
+  before(content: Content, options?: ContentTypeOptions): this;
+  after(content: Content, options?: ContentTypeOptions): this;
   remove(): this;
   name: string;
 }
 
 export class Comment {
-  before(content: string, options?: ContentTypeOptions): this;
-  after(content: string, options?: ContentTypeOptions): this;
-  replace(content: string, options?: ContentTypeOptions): this;
+  before(content: Content, options?: ContentTypeOptions): this;
+  after(content: Content, options?: ContentTypeOptions): this;
+  replace(content: Content, options?: ContentTypeOptions): this;
   remove(): this;
   readonly removed: boolean;
   text: string;
 }
 
 export class TextChunk {
-  before(content: string, options?: ContentTypeOptions): this;
-  after(content: string, options?: ContentTypeOptions): this;
-  replace(content: string, options?: ContentTypeOptions): this;
+  before(content: Content, options?: ContentTypeOptions): this;
+  after(content: Content, options?: ContentTypeOptions): this;
+  replace(content: Content, options?: ContentTypeOptions): this;
   remove(): this;
   readonly lastInTextNode: boolean;
   readonly removed: boolean;

@@ -1,8 +1,9 @@
 import { TextEncoder, TextDecoder } from "util";
 import vm from "vm";
 import test from "ava";
-import { HTMLRewriter as RawHTMLRewriter, ElementHandlers } from "..";
-import { HTMLRewriter, wait } from ".";
+import { HTMLRewriter as RawHTMLRewriter } from "../dist/html_rewriter";
+import type { ElementHandlers, Element, TextChunk } from '../dist/html_rewriter';
+import { HTMLRewriter, wait } from "./index";
 
 test("handles multiple element handlers", async (t) => {
   const res = await new HTMLRewriter()
@@ -31,14 +32,14 @@ test("handles streaming", async (t) => {
 
   const outputChunks: string[] = [];
   const decoder = new TextDecoder();
-  const rewriter = new RawHTMLRewriter((chunk) =>
+  const rewriter = new RawHTMLRewriter((chunk: Uint8Array) =>
     outputChunks.push(decoder.decode(chunk))
   ).on("p", {
-    text(text) {
+    text(text: TextChunk) {
       t.is(text.text, expectedTextChunks.shift());
       t.is(text.lastInTextNode, text.text === "");
     },
-  });
+  }) as unknown as RawHTMLRewriter;
 
   const inputChunks = [
     '<html lang="en">',
@@ -69,12 +70,30 @@ test("handles empty chunk", async (t) => {
   t.is(res, "");
 });
 
+test("handles large non-ASCII content", async (t) => {
+  // Strings that aren't all ASCII take a different path into WebAssembly memory
+  const content = "é😀".repeat(5000);
+  const res = await new HTMLRewriter()
+    .on("p", {
+      element(element) {
+        element.setInnerContent(content);
+      },
+    })
+    .on("span", {
+      text(text) {
+        if (text.text) text.replace(text.text.toUpperCase());
+      },
+    })
+    .transform(`<p></p><span>${content}</span>`);
+  t.is(res, `<p>${content}</p><span>${content.toUpperCase()}</span>`);
+});
+
 test("rethrows error thrown in handler", async (t) => {
   const rewriter = new RawHTMLRewriter(() => {}).on("p", {
     element() {
       throw new Error("Whoops!");
     },
-  });
+  }) as unknown as RawHTMLRewriter;
 
   const promise = rewriter.write(new TextEncoder().encode("<p>test</p>"));
   await t.throwsAsync(promise, { message: "Whoops!" });
@@ -85,13 +104,27 @@ test("rethrows error thrown in async handler", async (t) => {
     async element() {
       throw new Error("Whoops!");
     },
-  });
+  }) as unknown as RawHTMLRewriter;
 
   const promise = rewriter.write(new TextEncoder().encode("<p>test</p>"));
   await t.throwsAsync(promise, { message: "Whoops!" });
 });
 
-test.serial("handles concurrent rewriters with async handlers", async (t) => {
+test("rethrows rejection of async handler and can be freed", async (t) => {
+  const rewriter = new RawHTMLRewriter(() => {}).on("p", {
+    async element() {
+      await wait(1);
+      throw new Error("Whoops!");
+    },
+  }) as unknown as RawHTMLRewriter;
+
+  const promise = rewriter.write(new TextEncoder().encode("<p>test</p>"));
+  await t.throwsAsync(promise, { message: "Whoops!" });
+  // The rewriter must have returned from `write`, or `free` throws
+  t.notThrows(() => rewriter.free());
+});
+
+test("handles concurrent rewriters with async handlers", async (t) => {
   // Note this test requires the "safe" HTMLRewriter, see comments in
   // src/modules/rewriter.ts for more details
   const rewriter = (i: number) =>
@@ -159,7 +192,7 @@ test.serial("handles async handler in different realm", async (t) => {
 
 test("treats esi tags as void tags if option enabled", async (t) => {
   const handlers: ElementHandlers = {
-    element(element) {
+    element(element: Element) {
       element.replace("replacement");
     },
   };

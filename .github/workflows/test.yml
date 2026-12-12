@@ -11,21 +11,23 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v2
-      - name: Use Rust stable
-        uses: actions-rs/toolchain@v1
-        with:
-          profile: minimal
-          toolchain: stable
-      - uses: Swatinem/rust-cache@v1
+      - uses: actions/checkout@v4
+      - name: Install Rust toolchain from rust-toolchain.toml
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
         with:
           cache-on-failure: true
       - name: Use Node.js LTS
-        uses: actions/setup-node@v2
+        uses: actions/setup-node@v4
         with:
           node-version: lts/*
-      - name: Install wasm-pack
-        run: cargo install --git https://github.com/mrbbot/wasm-pack
+      - name: Install wasm-bindgen-cli
+        run: cargo install wasm-bindgen-cli@0.2.130 --locked
+      - name: Install wasm-opt
+        run: |
+          mkdir binaryen
+          curl -fsSL https://github.com/WebAssembly/binaryen/releases/download/version_134.a/binaryen-version_134.a-x86_64-linux.tar.gz | tar -xz -C binaryen --strip-components=1
+          sudo cp binaryen/bin/wasm-opt /usr/local/bin/
       - run: npm ci
       - run: npm run build
       - run: npm test

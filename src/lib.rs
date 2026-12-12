@@ -44,7 +44,7 @@ struct NativeRefWrap<R> {
 }
 
 impl<R> NativeRefWrap<R> {
-    pub fn wrap<I>(inner: &mut I, stack_ptr: *mut u8) -> (Self, Anchor) {
+    pub fn wrap<I>(inner: &mut I, stack_ptr: *mut u8) -> (Self, Anchor<'_>) {
         let wrap = NativeRefWrap {
             inner_ptr: unsafe { mem::transmute(inner) },
             poisoned: Rc::new(Cell::new(false)),
@@ -121,43 +121,19 @@ impl IntoNative<NativeContentType> for Option<ContentTypeOptions> {
 
 macro_rules! impl_mutations {
     ($Ty:ident) => {
+        crate::content::impl_content_methods!($Ty {
+            before or streaming_before,
+            after or streaming_after,
+            replace or streaming_replace,
+        });
+
         #[wasm_bindgen]
         impl $Ty {
-            pub fn before(
-                &mut self,
-                content: &str,
-                content_type: Option<ContentTypeOptions>,
-            ) -> Result<(), JsValue> {
-                self.0
-                    .get_mut()
-                    .map(|o| o.before(content, content_type.into_native()))
-            }
-
-            pub fn after(
-                &mut self,
-                content: &str,
-                content_type: Option<ContentTypeOptions>,
-            ) -> Result<(), JsValue> {
-                self.0
-                    .get_mut()
-                    .map(|o| o.after(content, content_type.into_native()))
-            }
-
-            pub fn replace(
-                &mut self,
-                content: &str,
-                content_type: Option<ContentTypeOptions>,
-            ) -> Result<(), JsValue> {
-                self.0
-                    .get_mut()
-                    .map(|o| o.replace(content, content_type.into_native()))
-            }
-
             pub fn remove(&mut self) -> Result<(), JsValue> {
                 self.0.get_mut().map(|o| o.remove())
             }
 
-            #[wasm_bindgen(method, getter)]
+            #[wasm_bindgen(getter)]
             pub fn removed(&self) -> JsResult<bool> {
                 self.0.get().map(|o| o.removed())
             }
@@ -181,6 +157,7 @@ macro_rules! impl_from_native {
 }
 
 mod comment;
+mod content;
 mod doctype;
 mod document_end;
 mod element;
