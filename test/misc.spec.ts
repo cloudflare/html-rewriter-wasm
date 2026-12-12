@@ -70,6 +70,24 @@ test("handles empty chunk", async (t) => {
   t.is(res, "");
 });
 
+test("handles large non-ASCII content", async (t) => {
+  // Strings that aren't all ASCII take a different path into WebAssembly memory
+  const content = "é😀".repeat(5000);
+  const res = await new HTMLRewriter()
+    .on("p", {
+      element(element) {
+        element.setInnerContent(content);
+      },
+    })
+    .on("span", {
+      text(text) {
+        if (text.text) text.replace(text.text.toUpperCase());
+      },
+    })
+    .transform(`<p></p><span>${content}</span>`);
+  t.is(res, `<p>${content}</p><span>${content.toUpperCase()}</span>`);
+});
+
 test("rethrows error thrown in handler", async (t) => {
   const rewriter = new RawHTMLRewriter(() => {}).on("p", {
     element() {

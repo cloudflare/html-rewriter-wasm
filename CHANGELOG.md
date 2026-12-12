@@ -1,5 +1,13 @@
 # 🚧 Changelog
 
+## Unreleased
+
+- Update `lol-html` to 3.0.3
+- Fix memory corruption when multiple rewriters are suspended in async handlers
+  at the same time
+- Fix `free()` throwing, and the rewriter leaking, after an async handler
+  rejects
+
 ## 0.4.1
 
 - Throw `TypeError`s instead of `string`s on parser errors

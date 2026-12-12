@@ -92,18 +92,18 @@ impl HTMLRewriter {
             None => {
                 let output_sink = self.output_sink.take().unwrap();
 
-                let settings = Settings {
-                    element_content_handlers: self
-                        .selectors
-                        .drain(..)
-                        .zip(self.element_content_handlers.drain(..))
-                        .map(|(selector, h)| (Cow::Owned(selector), h))
-                        .collect(),
-
-                    document_content_handlers: self.document_content_handlers.drain(..).collect(),
-                    enable_esi_tags: self.enable_esi_tags,
-                    ..Settings::default()
-                };
+                let mut settings = Settings::new().with_enable_esi_tags(self.enable_esi_tags);
+                for (selector, handlers) in self
+                    .selectors
+                    .drain(..)
+                    .zip(self.element_content_handlers.drain(..))
+                {
+                    settings =
+                        settings.append_element_content_handler((Cow::Owned(selector), handlers));
+                }
+                for handlers in self.document_content_handlers.drain(..) {
+                    settings = settings.append_document_content_handler(handlers);
+                }
 
                 let rewriter = NativeHTMLRewriter::new(settings, output_sink);
 

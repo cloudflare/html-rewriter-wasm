@@ -141,14 +141,24 @@ more details.
 You can build the package by running `npm run build`. You must do this prior to
 running tests with `npm test`.
 
-You **must** have mrbbot's fork of wasm-pack installed. This upgrades binaryen
-(wasm-opt) to version_92 which exports `asyncify_get_state`:
+You need:
+
+- [rustup](https://rustup.rs/), which installs the version of Rust set in
+  `rust-toolchain.toml`
+- `wasm-bindgen-cli`, in exactly the version of the `wasm-bindgen` crate in
+  `Cargo.toml`
+- `wasm-opt` from [Binaryen](https://github.com/WebAssembly/binaryen), version
+  134 or later
 
 ```shell
-$ cargo install --git https://github.com/mrbbot/wasm-pack
+$ cargo install wasm-bindgen-cli@0.2.130 --locked
 $ npm run build
 $ npm test
 ```
+
+The build runs Asyncify on the WebAssembly module before `wasm-bindgen`
+processes it. Asyncify doesn't support reference types, and the module only uses
+them once `wasm-bindgen` has added them.
 
 ## License
 
