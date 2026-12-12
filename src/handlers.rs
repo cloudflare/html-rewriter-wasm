@@ -26,7 +26,19 @@ unsafe impl Sync for HandlerJsErrorWrap {}
 #[wasm_bindgen(raw_module = "./asyncify.js")]
 extern "C" {
     #[wasm_bindgen(js_name = awaitPromise)]
-    pub(crate) fn await_promise(stack_ptr: *mut u8, promise: &JsPromise);
+    fn suspend_until_settled(stack_ptr: *mut u8, promise: &JsPromise);
+
+    #[wasm_bindgen(js_name = takeSettled, catch)]
+    fn take_settled(stack_ptr: *mut u8) -> JsResult<JsValue>;
+}
+
+/// Suspends the rewriter until `promise` settles. Returns the value it was
+/// fulfilled with, or the reason it was rejected with as the error.
+pub(crate) fn await_promise(stack_ptr: *mut u8, promise: &JsPromise) -> JsResult<JsValue> {
+    // Unwinds the stack. We get back here when the promise has settled and the
+    // stack has been rewound.
+    suspend_until_settled(stack_ptr, promise);
+    take_settled(stack_ptr)
 }
 
 macro_rules! make_handler {
@@ -35,15 +47,13 @@ macro_rules! make_handler {
             let (js_arg, anchor) = $JsArgType::from_native(arg, $stack_ptr);
             let js_arg = JsValue::from(js_arg);
 
-            let res = match $handler.call1(&$this, &js_arg) {
-                Ok(res) => {
-                    if let Some(promise) = res.dyn_ref::<JsPromise>() {
-                        await_promise($stack_ptr, promise);
-                    }
-                    Ok(())
-                }
-                Err(e) => Err(HandlerJsErrorWrap(e).into()),
-            };
+            let res = $handler
+                .call1(&$this, &js_arg)
+                .and_then(|res| match res.dyn_ref::<JsPromise>() {
+                    Some(promise) => await_promise($stack_ptr, promise).map(|_| ()),
+                    None => Ok(()),
+                })
+                .map_err(|e| HandlerJsErrorWrap(e).into());
 
             mem::drop(anchor);
 

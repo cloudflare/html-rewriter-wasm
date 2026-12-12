@@ -75,10 +75,11 @@ const SHADOW_STACK_CANARY = 0x5ca1ab1e;
 
 /**
  * Maps suspended `HTMLRewriter`s (their `asyncifyStackPtr`s) to the `Promise`
- * they are waiting for and their shadow stack pointer at the time.
+ * they are waiting for, their shadow stack pointer at the time, and how the
+ * promise settled once it has.
  * `asyncifyStackPtr` acts as unique reference to `HTMLRewriter`.
  * Each rewriter MUST have AT MOST ONE pending promise at any time.
- * @type {Map<number, {promise: Promise, shadowStackPtr: number}>}
+ * @type {Map<number, {promise: Promise, shadowStackPtr: number, settled?: {value: any} | {reason: any}}>}
  */
 const suspended = new Map();
 
@@ -91,7 +92,6 @@ function awaitPromise(stackPtr, promise) {
     // We're back where the rewriter was suspended. Rewinding skips the code
     // that would move the stack pointer, so restore it here.
     wasm.__stack_pointer.value = suspended.get(stackPtr).shadowStackPtr;
-    suspended.delete(stackPtr);
     wasm.asyncify_stop_rewind();
     return;
   }
@@ -112,6 +112,22 @@ function awaitPromise(stackPtr, promise) {
     promise,
     shadowStackPtr: wasm.__stack_pointer.value,
   });
+}
+
+/**
+ * Called by a rewriter right after it resumes, for the outcome of the promise
+ * it was waiting for. A rejected promise doesn't reject `wrap()` directly: the
+ * rewriter is resumed with the reason instead, so that it returns from its
+ * handlers, releases what it holds, and reports the reason as its own error.
+ * @param {number} stackPtr
+ * @returns {any} the value the promise was fulfilled with
+ * @throws the reason the promise was rejected with
+ */
+function takeSettled(stackPtr) {
+  const { settled } = suspended.get(stackPtr);
+  suspended.delete(stackPtr);
+  if ("reason" in settled) throw settled.reason;
+  return settled.value;
 }
 
 /**
@@ -151,8 +167,13 @@ async function wrap(rewriter, fn, ...args) {
     wasm.asyncify_stop_unwind();
 
     assertNoneState();
-    assert(suspended.has(stackPtr));
-    await suspended.get(stackPtr).promise;
+    const suspension = suspended.get(stackPtr);
+    assert(suspension !== undefined);
+    try {
+      suspension.settled = { value: await suspension.promise };
+    } catch (reason) {
+      suspension.settled = { reason };
+    }
 
     assertNoneState();
     wasm.asyncify_start_rewind(stackPtr);
@@ -163,4 +184,4 @@ async function wrap(rewriter, fn, ...args) {
   return result;
 }
 
-module.exports = { awaitPromise, setWasmExports, wrap };
+module.exports = { awaitPromise, setWasmExports, takeSettled, wrap };

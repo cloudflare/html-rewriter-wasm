@@ -186,3 +186,36 @@ test("handles rewriter started from handler of suspended rewriter", async (t) =>
     .transform(page("outer", 30));
   t.is(res, expected("outer", 30));
 });
+
+test("keeps suspended rewriters intact when another one fails", async (t) => {
+  const gate = deferred();
+  const suspended = deferred();
+  const res = gatedRewriter("one", gate.promise, suspended.resolve).transform(
+    page("one", 50)
+  );
+  await suspended.promise;
+
+  // Fails in an async handler, while suspended
+  const failAsync = new HTMLRewriter()
+    .on("main", {
+      async element() {
+        await wait(1);
+        throw new Error("Whoops!");
+      },
+    })
+    .transform(page("two", 50));
+  await t.throwsAsync(failAsync, { message: "Whoops!" });
+
+  // Fails in a sync handler
+  const failSync = new HTMLRewriter()
+    .on("span", {
+      element() {
+        throw new Error("Whoops!");
+      },
+    })
+    .transform(page("three", 50));
+  await t.throwsAsync(failSync, { message: "Whoops!" });
+
+  gate.resolve();
+  t.is(await res, expected("one", 50));
+});

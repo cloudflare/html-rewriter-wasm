@@ -92,6 +92,20 @@ test("rethrows error thrown in async handler", async (t) => {
   await t.throwsAsync(promise, { message: "Whoops!" });
 });
 
+test("rethrows rejection of async handler and can be freed", async (t) => {
+  const rewriter = new RawHTMLRewriter(() => {}).on("p", {
+    async element() {
+      await wait(1);
+      throw new Error("Whoops!");
+    },
+  }) as unknown as RawHTMLRewriter;
+
+  const promise = rewriter.write(new TextEncoder().encode("<p>test</p>"));
+  await t.throwsAsync(promise, { message: "Whoops!" });
+  // The rewriter must have returned from `write`, or `free` throws
+  t.notThrows(() => rewriter.free());
+});
+
 test("handles concurrent rewriters with async handlers", async (t) => {
   // Note this test requires the "safe" HTMLRewriter, see comments in
   // src/modules/rewriter.ts for more details

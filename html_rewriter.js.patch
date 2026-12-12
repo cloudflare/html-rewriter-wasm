@@ -4,8 +4,8 @@
  let imports = {};
  imports['__wbindgen_placeholder__'] = module.exports;
  let wasm;
--const { awaitPromise } = require(String.raw`./asyncify.js`);
-+const { awaitPromise, setWasmExports, wrap } = require(String.raw`./asyncify.js`);
+-const { awaitPromise, takeSettled } = require(String.raw`./asyncify.js`);
++const { awaitPromise, setWasmExports, takeSettled, wrap } = require(String.raw`./asyncify.js`);
  const { TextDecoder, TextEncoder } = require(String.raw`util`);
  
  const heap = new Array(32).fill(undefined);
