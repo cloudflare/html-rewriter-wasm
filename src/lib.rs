@@ -121,38 +121,14 @@ impl IntoNative<NativeContentType> for Option<ContentTypeOptions> {
 
 macro_rules! impl_mutations {
     ($Ty:ident) => {
+        crate::content::impl_content_methods!($Ty {
+            before or streaming_before,
+            after or streaming_after,
+            replace or streaming_replace,
+        });
+
         #[wasm_bindgen]
         impl $Ty {
-            pub fn before(
-                &mut self,
-                content: &str,
-                content_type: Option<ContentTypeOptions>,
-            ) -> Result<(), JsValue> {
-                self.0
-                    .get_mut()
-                    .map(|o| o.before(content, content_type.into_native()))
-            }
-
-            pub fn after(
-                &mut self,
-                content: &str,
-                content_type: Option<ContentTypeOptions>,
-            ) -> Result<(), JsValue> {
-                self.0
-                    .get_mut()
-                    .map(|o| o.after(content, content_type.into_native()))
-            }
-
-            pub fn replace(
-                &mut self,
-                content: &str,
-                content_type: Option<ContentTypeOptions>,
-            ) -> Result<(), JsValue> {
-                self.0
-                    .get_mut()
-                    .map(|o| o.replace(content, content_type.into_native()))
-            }
-
             pub fn remove(&mut self) -> Result<(), JsValue> {
                 self.0.get_mut().map(|o| o.remove())
             }
@@ -181,6 +157,7 @@ macro_rules! impl_from_native {
 }
 
 mod comment;
+mod content;
 mod doctype;
 mod document_end;
 mod element;

@@ -184,4 +184,21 @@ async function wrap(rewriter, fn, ...args) {
   return result;
 }
 
-module.exports = { awaitPromise, setWasmExports, takeSettled, wrap };
+/**
+ * Cancels a stream of content that wasn't read to its end. Whether that
+ * succeeds is of no concern to the rewriter.
+ * @param {ReadableStreamDefaultReader} reader
+ */
+function cancelReader(reader) {
+  try {
+    Promise.resolve(reader.cancel()).catch(() => {});
+  } catch {}
+}
+
+module.exports = {
+  awaitPromise,
+  cancelReader,
+  setWasmExports,
+  takeSettled,
+  wrap,
+};

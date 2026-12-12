@@ -11,6 +11,12 @@ pub struct Element(NativeRefWrap<NativeElement<'static, 'static>>);
 
 impl_from_native!(NativeElement --> Element);
 impl_mutations!(Element);
+content::impl_content_methods!(Element {
+    prepend or streaming_prepend,
+    append or streaming_append,
+    #[wasm_bindgen(js_name=setInnerContent)]
+    set_inner_content or streaming_set_inner_content,
+});
 
 #[wasm_bindgen]
 impl Element {
@@ -67,37 +73,6 @@ impl Element {
     #[wasm_bindgen(js_name=removeAttribute)]
     pub fn remove_attribute(&mut self, name: &str) -> JsResult<()> {
         self.0.get_mut().map(|e| e.remove_attribute(name))
-    }
-
-    pub fn prepend(
-        &mut self,
-        content: &str,
-        content_type: Option<ContentTypeOptions>,
-    ) -> Result<(), JsValue> {
-        self.0
-            .get_mut()
-            .map(|e| e.prepend(content, content_type.into_native()))
-    }
-
-    pub fn append(
-        &mut self,
-        content: &str,
-        content_type: Option<ContentTypeOptions>,
-    ) -> Result<(), JsValue> {
-        self.0
-            .get_mut()
-            .map(|e| e.append(content, content_type.into_native()))
-    }
-
-    #[wasm_bindgen(js_name=setInnerContent)]
-    pub fn set_inner_content(
-        &mut self,
-        content: &str,
-        content_type: Option<ContentTypeOptions>,
-    ) -> Result<(), JsValue> {
-        self.0
-            .get_mut()
-            .map(|e| e.set_inner_content(content, content_type.into_native()))
     }
 
     #[wasm_bindgen(js_name=removeAndKeepContent)]
