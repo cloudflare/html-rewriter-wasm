@@ -106,14 +106,7 @@ test(
   textMutationsInput,
   textMutationsExpected
 );
-/**
- * FAILS with
- * 
- * Error {
- *   message: 'recursive use of an object detected which would lead to unsafe aliasing in rust',
- * }
- */
-test.skip("handles document text async handler", textAsyncHandlerMacro, (rw, text) =>
+test("handles document text async handler", textAsyncHandlerMacro, (rw, text) =>
   rw.onDocument({ text })
 );
 test(

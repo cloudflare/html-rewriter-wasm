@@ -38,6 +38,13 @@ fn rewriting_error_to_js(err: RewritingError) -> JsValue {
     }
 }
 
+// Size of the buffer that Asyncify saves the WebAssembly call stack and locals
+// into when a rewriter is suspended. Keep in sync with `src/asyncify.js`.
+const ASYNCIFY_STACK_SIZE: usize = 1024;
+// Size of the stack that a rewriter's Rust code runs on. See `src/asyncify.js`
+// for why each rewriter has its own. Keep in sync with `src/asyncify.js`.
+const SHADOW_STACK_SIZE: usize = 64 * 1024;
+
 #[wasm_bindgen]
 #[derive(Default)]
 pub struct HTMLRewriter {
@@ -65,7 +72,7 @@ impl HTMLRewriter {
     pub fn new(output_sink: &JsFunction, options: Option<HTMLRewriterOptions>) -> Self {
         HTMLRewriter {
             output_sink: Some(JsOutputSink::new(output_sink)),
-            asyncify_stack: vec![0; 1024],
+            asyncify_stack: vec![0; ASYNCIFY_STACK_SIZE + SHADOW_STACK_SIZE],
             enable_esi_tags: options.and_then(|o| o.enable_esi_tags()).unwrap_or(false),
             ..Self::default()
         }

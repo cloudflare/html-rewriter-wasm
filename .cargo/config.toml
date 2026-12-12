@@ -1,0 +1,4 @@
+[target.wasm32-unknown-unknown]
+# `src/asyncify.js` switches the stack pointer, to run each rewriter on its own
+# stack
+rustflags = ["-C", "link-arg=--export=__stack_pointer"]

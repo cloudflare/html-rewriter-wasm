@@ -127,7 +127,9 @@ const rewriter = new HTMLRewriter((outputChunk) => { ... }, {
 handler returns a `Promise`, we have to unwind the WebAssembly stack into
 temporary storage, wait for the promise to resolve, then rewind the stack and
 continue parsing. This temporary storage is per `HTMLRewriter` instance, hence
-we cannot have concurrent `write` and `end` calls. We use the
+we cannot have concurrent `write` and `end` calls on the same instance.
+Different instances can be suspended at the same time, as each one also runs on
+its own stack in WebAssembly memory. We use the
 [Asyncify](https://github.com/WebAssembly/binaryen/blob/main/src/passes/Asyncify.cpp)
 feature of [Binaryen](https://github.com/WebAssembly/binaryen) to implement
 this. See
