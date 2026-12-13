@@ -1,4 +1,13 @@
-const assert = require("assert");
+// This file is also used as an ES module, in browsers: `build.sh` derives that
+// module from it by rewriting the `module.exports` statement at its end, so it
+// must not use `require` or anything specific to Node.js.
+
+/**
+ * @param {boolean} condition
+ */
+function assert(condition) {
+  if (!condition) throw new Error("HTMLRewriter assertion failed");
+}
 
 /**
  * @typedef {object} WasmExports
@@ -49,7 +58,7 @@ const State = {
 };
 
 function assertNoneState() {
-  assert.strictEqual(wasm.asyncify_get_state(), State.NONE);
+  assert(wasm.asyncify_get_state() === State.NONE);
 }
 
 // Each `HTMLRewriter` owns one buffer, at `asyncifyStackPtr`, with two regions.
@@ -99,7 +108,7 @@ function awaitPromise(stackPtr, promise) {
   assertNoneState();
 
   // https://github.com/WebAssembly/binaryen/blob/fb9de9d391a7272548dcc41cd8229076189d7398/src/passes/Asyncify.cpp#L106
-  assert.strictEqual(stackPtr % 4, 0);
+  assert(stackPtr % 4 === 0);
   getInt32Memory().set(
     [stackPtr + 8, stackPtr + ASYNCIFY_STACK_SIZE],
     stackPtr / 4
@@ -137,7 +146,7 @@ function takeSettled(stackPtr) {
  */
 async function wrap(rewriter, fn, ...args) {
   const stackPtr = rewriter.asyncifyStackPtr;
-  assert.strictEqual(stackPtr % 4, 0);
+  assert(stackPtr % 4 === 0);
   const canaryIndex = (stackPtr + ASYNCIFY_STACK_SIZE) / 4;
   // The stack grows down, and its pointer must be 16-byte aligned
   const shadowStackEnd =
