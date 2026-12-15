@@ -7,6 +7,8 @@
   written to the output as they arrive
 - Throw a `TypeError` when content is not a string, `ReadableStream` or
   `Response`
+- Let the output sink return a `Promise` that holds up streams of content, for
+  backpressure
 - Fix memory corruption when multiple rewriters are suspended in async handlers
   at the same time
 - Fix `free()` throwing, and the rewriter leaking, after an async handler

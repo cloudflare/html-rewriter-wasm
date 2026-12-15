@@ -97,6 +97,12 @@ export interface HTMLRewriterOptions {
 }
 
 export class HTMLRewriter {
+  /**
+   * @param outputSink Receives the output. It can return a promise to hold up
+   * content that is being inserted from a stream: the rewriter waits for that
+   * promise before it reads the next chunk of the stream, and fails if the
+   * promise is rejected. Other output isn't held up.
+   */
   constructor(
     outputSink: (chunk: Uint8Array) => void,
     options?: HTMLRewriterOptions

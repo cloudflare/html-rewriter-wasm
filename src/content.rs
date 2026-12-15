@@ -1,4 +1,5 @@
 use super::handlers::{await_promise, HandlerJsErrorWrap};
+use super::html_rewriter::take_output_sink_promise;
 use super::*;
 use js_sys::{ArrayBuffer, Promise as JsPromise, Reflect, Uint8Array};
 use lol_html::html_content::{StreamingHandler, StreamingHandlerSink};
@@ -109,6 +110,12 @@ unsafe impl Send for StreamedContent {}
 
 impl StreamedContent {
     fn read_chunk(&self) -> JsResult<Option<Vec<u8>>> {
+        // Wait until the output sink wants more, if it asked for that when it
+        // got the previous chunk. Fails if that promise is rejected, for
+        // example because nobody is going to consume the output.
+        if let Some(promise) = take_output_sink_promise(self.stack_ptr) {
+            await_promise(self.stack_ptr, &promise)?;
+        }
         let result = await_promise(self.stack_ptr, &self.reader.read()?)?;
         let result = result.unchecked_ref::<ReadResult>();
         if result.done() {

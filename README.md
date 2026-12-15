@@ -78,6 +78,12 @@ fails, `write` or `end` reject with its error. Streams that the rewriter doesn't
 read to their end, because it failed or because their content was replaced, are
 cancelled.
 
+The output sink can return a `Promise` to hold up a stream of content: the
+rewriter waits for it before it reads the stream's next chunk, so that the
+stream is read only as fast as the output is consumed. If that promise is
+rejected, the rewriter fails with its reason, and cancels the stream. Other
+output isn't held up.
+
 ## Caveats
 
 - Once `write` or `end` has been called, you cannot add any more handlers. You

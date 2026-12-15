@@ -525,3 +525,74 @@ test("keeps other rewriters intact when a content stream fails", async (t) => {
 });
 
 // endregion: errors and cancellation
+
+// region: output sink
+
+test("waits for a promise from the output sink before reading on", async (t) => {
+  const content = stream(["a", "b", "c", "d"]);
+  const output: string[] = [];
+  let release!: () => void;
+  const released = new Promise<void>((resolve) => (release = resolve));
+  const rewriter = new RawHTMLRewriter((chunk) => {
+    output.push(Buffer.from(chunk).toString());
+    // Holds up the stream once its first chunk is out
+    if (output.join("").endsWith("<p>a")) return released;
+  });
+  rewriter.on("p", {
+    element(element) {
+      element.append(content, { html: true });
+    },
+  });
+  const written = rewriter
+    .write(encoder.encode("<p></p>"))
+    .then(() => rewriter.end());
+  await wait(50);
+  t.is(output.join(""), "<p>a");
+  // The chunk that was being read when the sink asked for a pause, at most
+  t.true(content.state.pulls <= 3, `${content.state.pulls} pulls`);
+  release();
+  await written;
+  rewriter.free();
+  t.is(output.join(""), "<p>abcd</p>");
+});
+
+test("fails, and cancels the stream, if the promise from the output sink is rejected", async (t) => {
+  const content = stream(["a", "b", "c", "d"]);
+  const reason = new Error("nobody is reading");
+  let output = "";
+  const rewriter = new RawHTMLRewriter((chunk) => {
+    output += Buffer.from(chunk).toString();
+    if (output.endsWith("<p>a")) return Promise.reject(reason);
+  });
+  rewriter.on("p", {
+    element(element) {
+      element.append(content, { html: true });
+    },
+  });
+  const error = await t.throwsAsync(
+    rewriter.write(encoder.encode("<p></p>")).then(() => rewriter.end())
+  );
+  rewriter.free();
+  t.is(error, reason);
+  t.is(output, "<p>a");
+  t.true(content.state.cancelled);
+});
+
+test("ignores a promise from the output sink without content streams", async (t) => {
+  let output = "";
+  const rewriter = new RawHTMLRewriter((chunk) => {
+    output += Buffer.from(chunk).toString();
+    const rejected = Promise.reject(new Error("ignored"));
+    rejected.catch(() => {});
+    return rejected;
+  });
+  rewriter.on("p", {
+    element(element) {
+      element.setInnerContent("new");
+    },
+  });
+  await rewriter.write(encoder.encode("<p>old</p>"));
+  await rewriter.end();
+  rewriter.free();
+  t.is(output, "<p>new</p>");
+});
