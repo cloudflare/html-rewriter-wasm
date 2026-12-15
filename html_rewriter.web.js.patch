@@ -1,0 +1,254 @@
+--- pkg/html_rewriter.js
++++ pkg2/html_rewriter.js
+@@ -1,5 +1,5 @@
+ /* @ts-self-types="./html_rewriter.d.ts" */
+-import { awaitPromise, takeSettled } from './asyncify.js';
++import { awaitPromise, setWasmExports, takeSettled, wrap } from './asyncify.js';
+ import * as import1 from "./asyncify.js"
+ 
+ 
+@@ -29,6 +29,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @param {any} content
+@@ -39,12 +40,14 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     remove() {
+         const ret = wasm.comment_remove(this.__wbg_ptr);
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @returns {boolean}
+@@ -65,6 +68,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @param {string} text
+@@ -179,6 +183,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+ }
+ if (Symbol.dispose) DocumentEnd.prototype[Symbol.dispose] = DocumentEnd.prototype.free;
+@@ -209,6 +214,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @param {any} content
+@@ -219,6 +225,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @returns {any}
+@@ -228,7 +235,7 @@
+         if (ret[2]) {
+             throw takeFromExternrefTable0(ret[1]);
+         }
+-        return takeFromExternrefTable0(ret[0]);
++        return takeFromExternrefTable0(ret[0])[Symbol.iterator]();
+     }
+     /**
+      * @param {any} content
+@@ -239,6 +246,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @param {string} name
+@@ -280,7 +288,7 @@
+      * @param {Function} handler
+      */
+     onEndTag(handler) {
+-        const ret = wasm.element_onEndTag(this.__wbg_ptr, handler);
++        const ret = wasm.element_onEndTag(this.__wbg_ptr, handler.bind(this));
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
+@@ -294,12 +302,14 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     removeAndKeepContent() {
+         const ret = wasm.element_removeAndKeepContent(this.__wbg_ptr);
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @param {string} name
+@@ -311,12 +321,14 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     remove() {
+         const ret = wasm.element_remove(this.__wbg_ptr);
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @returns {boolean}
+@@ -337,6 +349,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @param {string} name
+@@ -358,6 +371,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @param {any} content
+@@ -368,6 +382,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @param {string} name
+@@ -430,6 +445,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @param {any} content
+@@ -440,6 +456,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @returns {string}
+@@ -467,6 +484,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @param {string} name
+@@ -500,8 +518,8 @@
+         const ret = wasm.htmlrewriter_asyncify_stack_ptr(this.__wbg_ptr);
+         return ret >>> 0;
+     }
+-    end() {
+-        const ret = wasm.htmlrewriter_end(this.__wbg_ptr);
++    async end() {
++        const ret = await wrap(this, wasm.htmlrewriter_end, this.__wbg_ptr);
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
+@@ -524,6 +542,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @param {string} selector
+@@ -536,14 +555,15 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @param {Uint8Array | number[]} chunk
+      */
+-    write(chunk) {
++    async write(chunk) {
+         const ptr0 = passArray8ToWasm0(chunk, wasm.__wbindgen_export);
+         const len0 = WASM_VECTOR_LEN;
+-        const ret = wasm.htmlrewriter_write(this.__wbg_ptr, ptr0, len0);
++        const ret = await wrap(this, wasm.htmlrewriter_write, this.__wbg_ptr, ptr0, len0);
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
+@@ -577,6 +597,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @param {any} content
+@@ -587,6 +608,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @returns {boolean}
+@@ -603,6 +625,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @returns {boolean}
+@@ -623,6 +646,7 @@
+         if (ret[1]) {
+             throw takeFromExternrefTable0(ret[0]);
+         }
++        return this;
+     }
+     /**
+      * @returns {string}
+@@ -764,7 +788,7 @@
+         __wbg_instanceof_Promise_59148c6049d0e3a0: function(arg0) {
+             let result;
+             try {
+-                result = arg0 instanceof Promise;
++                result = arg0 instanceof Promise || Object.prototype.toString.call(arg0) === '[object Promise]';
+             } catch (_) {
+                 result = false;
+             }
+@@ -1054,6 +1078,7 @@
+ function __wbg_finalize_init(instance, module) {
+     wasmInstance = instance;
+     wasm = instance.exports;
++    setWasmExports(wasm);
+     wasmModule = module;
+     cachedDataViewMemory0 = null;
+     cachedUint8ArrayMemory0 = null;

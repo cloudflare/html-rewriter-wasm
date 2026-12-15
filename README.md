@@ -16,8 +16,14 @@ which this package's Rust code is based on.
 - ⏰ Supports synchronous and asynchronous handlers
 - 📌 Supports class handlers with correctly bound methods
 - 🌊 Supports streams and responses as content
+- 🧩 Includes the `HTMLRewriter` class of Cloudflare Workers for every runtime,
+  and a polyfill for its global
 
 ## Usage
+
+This is the low-level API, which takes chunks and passes the rewritten output to
+a function. For the API of Cloudflare Workers, which transforms a `Response`,
+see [`HTMLRewriter` for every runtime](#htmlrewriter-for-every-runtime).
 
 ```js
 import { HTMLRewriter } from "html-rewriter-wasm";
@@ -83,6 +89,74 @@ rewriter waits for it before it reads the stream's next chunk, so that the
 stream is read only as fast as the output is consumed. If that promise is
 rejected, the rewriter fails with its reason, and cancels the stream. Other
 output isn't held up.
+
+## `HTMLRewriter` for every runtime
+
+Cloudflare Workers and Bun have an `HTMLRewriter` built in, which transforms a
+`Response`. `html-rewriter-wasm/universal` exports that same class everywhere,
+so that code written for it runs unchanged in Node.js, Deno, browsers and
+service workers:
+
+```js
+import { HTMLRewriter } from "html-rewriter-wasm/universal";
+
+const response = new HTMLRewriter()
+  .on("title", {
+    element(element) {
+      element.setInnerContent("Rewritten");
+    },
+  })
+  .on("body", {
+    async element(element) {
+      // Streams and responses are written to the output as they arrive
+      element.append(await fetch("https://example.com/footer"), { html: true });
+    },
+  })
+  .transform(await fetch("https://example.com/"));
+```
+
+Where a runtime has `HTMLRewriter` built in, the export is that built-in class,
+and no WebAssembly is loaded, or bundled. Elsewhere it is a class backed by this
+package's WebAssembly module. Importing it has no side effects.
+
+| Runtime                   | `HTMLRewriter` is                                 |
+| ------------------------- | ------------------------------------------------- |
+| Cloudflare Workers, Bun   | the built-in class                                |
+| Node.js, Deno             | backed by WebAssembly, read from the package      |
+| Browsers, service workers | backed by WebAssembly, fetched next to the module |
+
+### Polyfill
+
+To use the global `HTMLRewriter`, as in Cloudflare Workers, import the polyfill
+once. It defines the global where the runtime doesn't have one, does nothing
+where it does, and has no exports:
+
+```js
+import "html-rewriter-wasm/polyfill";
+
+new HTMLRewriter().on("a", {}).transform(response);
+```
+
+### Differences from Cloudflare Workers
+
+The behavior of the class that is backed by WebAssembly is tested against
+workerd's: the same cases run with the built-in class in workerd, and with this
+one in Node.js, and in pages and service workers of browsers. It differs in
+these ways:
+
+- The `Content-Length` header is removed from the transformed response. workerd
+  keeps the header, but doesn't send it. Other runtimes would send it, with the
+  length of the body before it was rewritten.
+- In browsers, the WebAssembly module is fetched when the first `HTMLRewriter`
+  is created. Until it has arrived, `on()` can't check its selector, and an
+  invalid selector fails the body of the transformed response instead of
+  throwing from `on()`.
+- In browsers, a service worker that imports it must be a module
+  (`{ type: "module" }`), or be bundled. Bundlers that support
+  `new URL("./file", import.meta.url)` emit the WebAssembly module as an asset.
+
+Both entry points are made of ES modules, and can also be loaded with
+`require()` in Node.js 22 and later.
 
 ## Caveats
 

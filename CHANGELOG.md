@@ -3,6 +3,12 @@
 ## Unreleased
 
 - Update `lol-html` to 3.0.3
+- Add `html-rewriter-wasm/universal`: the `HTMLRewriter` class of Cloudflare
+  Workers, with `on()`, `onDocument()` and `transform(response)`, for every
+  runtime. It is the built-in class in Cloudflare Workers and Bun, and one
+  backed by WebAssembly in Node.js, Deno, browsers and service workers.
+- Add `html-rewriter-wasm/polyfill`, which defines `HTMLRewriter` as a global
+  where the runtime doesn't have it built in. The main entry point is unchanged.
 - Add support for `ReadableStream`s and `Response`s as content, which are
   written to the output as they arrive
 - Throw a `TypeError` when content is not a string, `ReadableStream` or

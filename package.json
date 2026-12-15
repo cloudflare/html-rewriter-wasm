@@ -4,6 +4,28 @@
   "description": "WebAssembly version of HTMLRewriter",
   "main": "dist/html_rewriter.js",
   "types": "dist/html_rewriter.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/html_rewriter.d.ts",
+      "default": "./dist/html_rewriter.js"
+    },
+    "./universal": {
+      "types": "./dist/universal/index.d.ts",
+      "workerd": "./dist/universal/native.js",
+      "bun": "./dist/universal/native.js",
+      "node": "./dist/universal/node.js",
+      "default": "./dist/universal/browser.js"
+    },
+    "./polyfill": {
+      "types": "./dist/universal/polyfill.d.ts",
+      "workerd": "./dist/universal/polyfill.native.js",
+      "bun": "./dist/universal/polyfill.native.js",
+      "node": "./dist/universal/polyfill.node.js",
+      "default": "./dist/universal/polyfill.browser.js"
+    },
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist"
   ],

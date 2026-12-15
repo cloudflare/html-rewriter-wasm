@@ -1,5 +1,5 @@
 export default {
-  files: ["test/**/*.spec.ts"],
-  extensions: ["ts"],
+  files: ["test/**/*.spec.ts", "test/**/*.spec.mjs"],
+  extensions: ["ts", "mjs"],
   require: ["ts-node/register"],
 };

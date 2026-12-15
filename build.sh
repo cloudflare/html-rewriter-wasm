@@ -26,7 +26,7 @@ mkdir -p target/asyncify
 wasm-opt target/wasm32-unknown-unknown/release/html_rewriter.wasm -o target/asyncify/html_rewriter.wasm --asyncify -Os
 
 echo "---> Generating JavaScript glue code with wasm-bindgen..."
-rm -rf dist
+rm -rf dist target/web
 wasm-bindgen target/asyncify/html_rewriter.wasm --target nodejs --out-dir dist
 
 echo "---> Patching JavaScript glue code..."
@@ -40,3 +40,18 @@ patch -uN dist/html_rewriter.js < html_rewriter.js.patch
 echo "---> Copying required files to dist..."
 cp src/asyncify.js dist/asyncify.js
 cp src/html_rewriter.d.ts dist/html_rewriter.d.ts
+
+echo "---> Building the universal HTMLRewriter..."
+# html-rewriter-wasm/universal and html-rewriter-wasm/polyfill consist of ES
+# modules that also run in browsers, so they need glue code of their own, for
+# the same WebAssembly module. The patch is the same as the one above, for the
+# output of the web target.
+wasm-bindgen target/asyncify/html_rewriter.wasm --target web --out-dir target/web
+cmp target/web/html_rewriter_bg.wasm dist/html_rewriter_bg.wasm
+mkdir dist/universal
+cp target/web/html_rewriter.js dist/universal/html_rewriter.js
+patch -uN dist/universal/html_rewriter.js < html_rewriter.web.js.patch
+sed 's/^module\.exports = {$/export {/' src/asyncify.js > dist/universal/asyncify.js
+grep -q '^export {$' dist/universal/asyncify.js
+cp src/universal/*.js src/universal/*.d.ts dist/universal/
+echo '{ "type": "module" }' > dist/universal/package.json
