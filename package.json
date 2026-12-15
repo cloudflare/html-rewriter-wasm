@@ -4,13 +4,37 @@
   "description": "WebAssembly version of HTMLRewriter",
   "main": "dist/html_rewriter.js",
   "types": "dist/html_rewriter.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/html_rewriter.d.ts",
+      "default": "./dist/html_rewriter.js"
+    },
+    "./universal": {
+      "types": "./dist/universal/index.d.ts",
+      "workerd": "./dist/universal/native.js",
+      "bun": "./dist/universal/native.js",
+      "node": "./dist/universal/node.js",
+      "default": "./dist/universal/browser.js"
+    },
+    "./polyfill": {
+      "types": "./dist/universal/polyfill.d.ts",
+      "workerd": "./dist/universal/polyfill.native.js",
+      "bun": "./dist/universal/polyfill.native.js",
+      "node": "./dist/universal/polyfill.node.js",
+      "default": "./dist/universal/polyfill.browser.js"
+    },
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist"
   ],
   "scripts": {
     "prepublishOnly": "npm run build && npm test",
     "build": "./build.sh",
-    "test": "ava"
+    "test": "ava",
+    "test:workerd": "node test/universal/workerd.mjs",
+    "test:browser": "node test/universal/browser.mjs"
   },
   "repository": {
     "type": "git",
@@ -33,8 +57,10 @@
   "devDependencies": {
     "@types/node": "^14.17.5",
     "ava": "^3.15.0",
+    "playwright": "1.65.2",
     "prettier": "^2.3.2",
     "ts-node": "^10.1.0",
-    "typescript": "^4.3.5"
+    "typescript": "^4.3.5",
+    "workerd": "1.20261207.1"
   }
 }

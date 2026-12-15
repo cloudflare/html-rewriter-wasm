@@ -1,0 +1,141 @@
+{
+  "rewrites a response": "<p class=\"a\">one!</p><p class=\"a\">two!</p>",
+  "returns itself from on() and onDocument()": [
+    true,
+    true
+  ],
+  "has the shape of a class": {
+    "type": "function",
+    "name": "HTMLRewriter",
+    "length": 0,
+    "methods": [
+      [
+        "on",
+        "function"
+      ],
+      [
+        "onDocument",
+        "function"
+      ],
+      [
+        "transform",
+        "function"
+      ]
+    ],
+    "ownKeys": [],
+    "withoutNew": "TypeError"
+  },
+  "keeps the status and headers": {
+    "status": 404,
+    "statusText": "Nope",
+    "ok": false,
+    "contentType": "text/html; charset=utf-8",
+    "custom": "1",
+    "body": "<p>x</p>"
+  },
+  "returns a new response": {
+    "same": false,
+    "isResponse": true,
+    "originalUsed": true,
+    "readOriginal": "TypeError"
+  },
+  "passes a response without a body through": {
+    "same": true,
+    "status": 204,
+    "custom": "1",
+    "bodyIsNull": true,
+    "text": "",
+    "ended": false
+  },
+  "runs the end handler for an empty body": "<!--end-->",
+  "leaves content that no handler matches as it is": true,
+  "calls document handlers": [
+    [
+      "doctype",
+      "html"
+    ],
+    [
+      "comment",
+      "c"
+    ],
+    [
+      "text",
+      "t"
+    ],
+    [
+      "end"
+    ]
+  ],
+  "awaits async handlers": "<p>late</p><p>late</p>",
+  "takes a stream as content": "<p>a<b>streamed</b></p>",
+  "takes a response as content": "<i>r</i>!",
+  "fails the body when a handler throws": {
+    "threw": "RangeError",
+    "message": "handler failed",
+    "status": 200,
+    "sourceCancelled": true
+  },
+  "fails the body when an async handler rejects": {
+    "threw": "RangeError",
+    "message": "handler rejected"
+  },
+  "fails the body when the source fails": {
+    "threw": "RangeError",
+    "message": "source failed"
+  },
+  "cancels the source when the body is cancelled": {
+    "cancelled": true
+  },
+  "can be cancelled while an async handler is pending": [
+    "cancelled",
+    "<p ok=\"\"></p>"
+  ],
+  "reads the source only as fast as the body is read": {
+    "limited": true,
+    "complete": true
+  },
+  "transforms several responses, also at the same time": [
+    "<p id=\"a\">a</p><p id=\"a\">a</p>",
+    "<p id=\"b\">b</p><p id=\"b\">b</p>",
+    "<p id=\"c\">c</p><p id=\"c\">c</p>"
+  ],
+  "uses the handlers registered when the response is transformed": [
+    "<p first=\"\"></p>",
+    "<p first=\"\" second=\"\"></p>"
+  ],
+  "calls handlers with the handlers object as this": "<p this=\"true\"></p>",
+  "rejects an invalid selector": {
+    "atOn": {
+      "threw": "TypeError",
+      "message": "Parser error: Unsupported pseudo-class or pseudo-element in selector."
+    },
+    "atTransform": null,
+    "atRead": null
+  },
+  "rejects what is not a response": {
+    "undefined": "TypeError",
+    "null": "TypeError",
+    "string": "TypeError",
+    "object": "TypeError",
+    "stream": "TypeError"
+  },
+  "rejects handlers that are not an object": {
+    "undefined": [
+      "no error",
+      "no error"
+    ],
+    "null": [
+      "no error",
+      "no error"
+    ],
+    "string": [
+      "TypeError",
+      "TypeError"
+    ],
+    "function": [
+      "no error",
+      "no error"
+    ]
+  },
+  "rejects a body that was already used": "TypeError"
+}
