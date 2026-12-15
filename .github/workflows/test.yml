@@ -31,3 +31,9 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
+      - name: Check the expected behavior against workerd
+        run: npm run test:workerd
+      - name: Install browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Test in browsers
+        run: npm run test:browser
